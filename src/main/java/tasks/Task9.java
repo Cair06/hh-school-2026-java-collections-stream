@@ -23,10 +23,8 @@ public class Task9 {
 
   // Костыль, эластик всегда выдает в топе "фальшивую персону".
   // Конвертируем начиная со второй
+  // Проверка на isEmpty не нужна: skip(1) на пустом списке вернет пустой стрим
   public List<String> getNames(List<Person> persons) {
-    if (persons.isEmpty()) {
-      return Collections.emptyList();
-    }
     return persons.stream()
         .skip(1)
         .map(Person::firstName)
@@ -49,17 +47,17 @@ public class Task9 {
 
   // словарь id персоны -> ее имя
   public Map<Integer, String> getPersonNames(Collection<Person> persons) {
-    //putIfAbsent проще, емкость по размеру
-    Map<Integer, String> result = new HashMap<>(persons.size());
-    for (Person p : persons) {
-      result.putIfAbsent(p.id(), convertPersonToString(p));
-    }
-    return result;
+    return persons.stream()
+        .collect(Collectors.toMap(
+            Person::id,
+            Person::firstName,
+            (existing, duplicate) -> existing
+        ));
   }
 
   // есть ли совпадающие в двух коллекциях персоны?
   public boolean hasSamePersons(Collection<Person> persons1, Collection<Person> persons2) {
-    //пересечение через Set
+    // HashSet даёт O(1) на contains, итого O(n+m) вместо O(n*m)
     Set<Person> set = new HashSet<>(persons1);
     return persons2.stream().anyMatch(set::contains);
   }
@@ -74,7 +72,8 @@ public class Task9 {
   // Пояснение в чем соль - мы перетасовали числа, обернули в HashSet, а toString() у него вернул их в сортированном порядке
   void listVsSet() {
     List<Integer> integers = IntStream.rangeClosed(1, 10000).boxed().collect(Collectors.toList());
-    // объяснение: совпадение итерации HashSet для последовательных Integer
+    // Внутри Integer.hashCode() == само значение, бакет = hash % capacity.
+    // Те последовательные числа попадают в бакеты по порядку, итерация HashSet идёт по индексам бакетов, числа выходят отсортированно
     List<Integer> snapshot = new ArrayList<>(integers);
     Collections.shuffle(integers);
     Set<Integer> set = new HashSet<>(integers);

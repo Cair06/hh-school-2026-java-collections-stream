@@ -26,9 +26,7 @@ public class Task6 {
 
     return persons.stream()
         .flatMap(person -> personAreaIds.get(person.id()).stream()
-            .map(areaId -> Stream
-                .of(person.firstName(), areaNameById.get(areaId))
-                .collect(Collectors.joining(" - "))))
+            .map(areaId -> person.firstName() + " - " + areaNameById.get(areaId)))
         .collect(Collectors.toSet());
   }
 }
